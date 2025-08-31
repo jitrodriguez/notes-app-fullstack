@@ -20,4 +20,19 @@ model Note {
   archived   Boolean        @default(false)
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
+  categories NoteCategory[]
+}
+
+model Category {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  notes NoteCategory[]
+}
+
+model NoteCategory {
+  noteId     Int
+  categoryId Int
+  note       Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  @@id([noteId, categoryId])
 }

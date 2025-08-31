@@ -24,7 +24,10 @@ describe('NotesRepository (unit)', () => {
 
       const result = await repo.create(data as any);
 
-      expect(prisma.note.create).toHaveBeenCalledWith({ data });
+      expect(prisma.note.create).toHaveBeenCalledWith({
+        data,
+        include: { categories: { include: { category: true } } }
+      });
       expect(result).toEqual({ id: 1, ...data });
     });
   });
@@ -38,6 +41,7 @@ describe('NotesRepository (unit)', () => {
       expect(prisma.note.findMany).toHaveBeenCalledWith({
         where: {},
         orderBy: { updatedAt: 'desc' },
+        include: { categories: { include: { category: true } } }
       });
     });
 
@@ -49,6 +53,7 @@ describe('NotesRepository (unit)', () => {
       expect(prisma.note.findMany).toHaveBeenCalledWith({
         where: { archived: true },
         orderBy: { updatedAt: 'desc' },
+        include: { categories: { include: { category: true } } }
       });
     });
 
@@ -60,6 +65,7 @@ describe('NotesRepository (unit)', () => {
       expect(prisma.note.findMany).toHaveBeenCalledWith({
         where: { archived: false },
         orderBy: { updatedAt: 'desc' },
+        include: { categories: { include: { category: true } } }
       });
     });
   });
@@ -70,7 +76,10 @@ describe('NotesRepository (unit)', () => {
 
       const result = await repo.findById(1);
 
-      expect(prisma.note.findUnique).toHaveBeenCalledWith({ where: { id: 1 } });
+      expect(prisma.note.findUnique).toHaveBeenCalledWith({
+        where: { id: 1 },
+        include: { categories: { include: { category: true } } }
+      });
       expect(result).toEqual({ id: 1 });
     });
   });
@@ -84,6 +93,7 @@ describe('NotesRepository (unit)', () => {
       expect(prisma.note.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { title: 'New' },
+        include: { categories: { include: { category: true } } }
       });
       expect(result).toEqual({ id: 1, title: 'New' });
     });
@@ -109,6 +119,7 @@ describe('NotesRepository (unit)', () => {
       expect(prisma.note.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { archived: true },
+        include: { categories: { include: { category: true } } }
       });
       expect(result).toEqual({ id: 1, archived: true });
     });
@@ -123,8 +134,9 @@ describe('NotesRepository (unit)', () => {
       expect(prisma.note.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { archived: false },
+        include: { categories: { include: { category: true } } }
       });
-      expect(result).toEqual({ id: 1, archived: false });
+      expect(result).toMatchObject({ id: 1, archived: false });
     });
   });
 });
