@@ -14,6 +14,7 @@ import { useState } from "react";
 
 import { useArchiveNote, useDeleteNote, useUnarchiveNote, useUpdateNote } from "../api/useNotes";
 import type { Note } from "../lib/types";
+import CategoriesChips from "./CategoriesChip";
 
 export default function NoteCard({ note }: { note: Note }) {
   const archive = useArchiveNote();
@@ -55,35 +56,36 @@ export default function NoteCard({ note }: { note: Note }) {
         {editing ? (
           <>
             <IconButton
-              aria-label="Guardar"
+              aria-label="Save"
               onClick={() => update.mutate({ id: note.id, title, content }, { onSuccess: () => setEditing(false) })}
               disabled={update.isPending}
             >
               <SaveIcon />
             </IconButton>
-            <IconButton aria-label="Cancelar" onClick={() => { setEditing(false); setTitle(note.title); setContent(note.content); }}>
+            <IconButton aria-label="Cancel" onClick={() => { setEditing(false); setTitle(note.title); setContent(note.content); }}>
               <CloseIcon />
             </IconButton>
           </>
         ) : (
           <>
             {!note.archived ? (
-              <IconButton aria-label="Archivar" onClick={() => archive.mutate(note.id)}>
+              <IconButton aria-label="Archive" onClick={() => archive.mutate(note.id)}>
                 <ArchiveIcon />
               </IconButton>
             ) : (
-              <IconButton aria-label="Desarchivar" onClick={() => unarchive.mutate(note.id)}>
+              <IconButton aria-label="Unarchive" onClick={() => unarchive.mutate(note.id)}>
                 <UnarchiveIcon />
               </IconButton>
             )}
-            <IconButton aria-label="Editar" onClick={() => setEditing(true)}>
+            <IconButton aria-label="Edit" onClick={() => setEditing(true)}>
               <EditIcon />
             </IconButton>
-            <IconButton aria-label="Eliminar" onClick={() => del.mutate(note.id)}>
+            <IconButton aria-label="Delete" onClick={() => del.mutate(note.id)}>
               <DeleteIcon />
             </IconButton>
           </>
         )}
+        <CategoriesChips noteId={note.id} categories={(note as any).categories ?? []} />
       </CardActions>
     </Card>
   );

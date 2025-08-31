@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsOptional } from 'class-validator';
+import { IsBoolean, IsOptional, IsString } from 'class-validator';
 
 export class ListNotesDto {
   @IsOptional()
@@ -11,4 +11,8 @@ export class ListNotesDto {
 
   @IsBoolean()
   archived?: boolean;
+
+  @IsOptional()
+  @IsString()
+  categoryIds?: string;
 }

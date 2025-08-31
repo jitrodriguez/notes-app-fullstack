@@ -5,9 +5,12 @@ import NoteIcon from '@mui/icons-material/Note';
 import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
+import { useState } from "react";
+import CategoryFilterBar from "../components/CategoryFilterBar";
 
 export default function NotesPage() {
-  const { data, isLoading, isError } = useNotes({ archived: false });
+  const [categoryIds, setCategoryIds] = useState<number[]>([]);
+  const { data, isLoading, isError } = useNotes({ archived: false, categoryIds });
   const hasNotes = data && data.length > 0;
 
   return (
@@ -15,6 +18,7 @@ export default function NotesPage() {
       <NoteForm />
       {isLoading && <p>Loading...</p>}
       {isError && <p>There was an error loading your notes.</p>}
+      <CategoryFilterBar value={categoryIds} onChange={setCategoryIds} />
 
       {!hasNotes && !isLoading && (
         <Box 

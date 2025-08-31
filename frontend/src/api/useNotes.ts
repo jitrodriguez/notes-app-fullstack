@@ -3,15 +3,44 @@ import { api } from "../lib/axios";
 import type { Note } from "../lib/types";
 
 const qk = (key: string, params?: unknown) => [key, params] as const;
+type UseNotesOpts = { archived: boolean; categoryIds?: number[] };
 
-export function useNotes(opts: { archived: boolean }) {
+export function useNotes(opts: UseNotesOpts) {
   return useQuery({
-    queryKey: qk("notes", opts),
+    queryKey: ["notes", opts],
     queryFn: async () => {
-      const { data } = await api.get<Note[]>("/notes", {
-        params: { archived: String(opts.archived) },
-      });
+      const params: any = { archived: String(opts.archived) };
+      if (opts.categoryIds?.length) params.categoryIds = opts.categoryIds.join(",");
+      const { data } = await api.get<Note[]>("/notes", { params });
       return data;
+    },
+  });
+}
+
+export function useAddCategoriesToNote() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (args: { noteId: number; categoryIds: number[] }) => {
+      const { noteId, categoryIds } = args;
+      const { data } = await api.post<Note>(`/notes/${noteId}/categories`, { categoryIds });
+      return data;
+    },
+    onSuccess: (note) => {
+      qc.invalidateQueries({ queryKey: ["notes", { archived: note.archived }] });
+    },
+  });
+}
+
+export function useRemoveCategoryFromNote() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (args: { noteId: number; categoryId: number }) => {
+      const { noteId, categoryId } = args;
+      const { data } = await api.delete<Note>(`/notes/${noteId}/categories/${categoryId}`);
+      return data;
+    },
+    onSuccess: (note) => {
+      qc.invalidateQueries({ queryKey: ["notes", { archived: note.archived }] });
     },
   });
 }
