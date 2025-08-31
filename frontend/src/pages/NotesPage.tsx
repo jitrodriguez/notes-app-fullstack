@@ -4,7 +4,7 @@ import { useNotes } from "../api/useNotes";
 import NoteIcon from '@mui/icons-material/Note';
 import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
-import { Typography } from "@mui/material";
+import Typography from "@mui/material/Typography";
 
 export default function NotesPage() {
   const { data, isLoading, isError } = useNotes({ archived: false });
