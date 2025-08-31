@@ -1,52 +1,90 @@
+import ArchiveIcon from "@mui/icons-material/Archive";
+import CloseIcon from "@mui/icons-material/Close";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
+import SaveIcon from "@mui/icons-material/Save";
+import UnarchiveIcon from "@mui/icons-material/Unarchive";
+import Card from "@mui/material/Card";
+import CardActions from "@mui/material/CardActions";
+import CardContent from "@mui/material/CardContent";
+import IconButton from "@mui/material/IconButton";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
 import { useState } from "react";
-import type { Note } from "../lib/types";
+
 import { useArchiveNote, useDeleteNote, useUnarchiveNote, useUpdateNote } from "../api/useNotes";
+import type { Note } from "../lib/types";
 
 export default function NoteCard({ note }: { note: Note }) {
+  const archive = useArchiveNote();
+  const unarchive = useUnarchiveNote();
+  const del = useDeleteNote();
+  const update = useUpdateNote();
+
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(note.title);
   const [content, setContent] = useState(note.content);
 
-  const update = useUpdateNote();
-  const archive = useArchiveNote();
-  const unarchive = useUnarchiveNote();
-  const del = useDeleteNote();
-
-  const save = () => {
-    update.mutate({ id: note.id, title, content }, { onSuccess: () => setEditing(false) });
-  };
-
   return (
-    <article aria-live="polite">
-      {editing ? (
-        <>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} />
-          <textarea value={content} onChange={(e) => setContent(e.target.value)} />
-          <div>
-            <button onClick={save} disabled={update.isPending}>
-              {update.isPending ? "Saving..." : "Save"}
-            </button>
-            <button onClick={() => setEditing(false)}>Cancel</button>
-          </div>
-        </>
-      ) : (
-        <>
-          <h3 style={{ margin: "0 0 4px" }}>{note.title}</h3>
-          <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{note.content}</p>
-          <div>
+    <Card variant="outlined" sx={{ borderRadius: 2 }}>
+      <CardContent>
+        {editing ? (
+          <Stack spacing={1}>
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              style={{ fontSize: 18, padding: 6, borderRadius: 6 }}
+            />
+            <textarea
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              style={{ fontSize: 16, padding: 6, minHeight: 80, borderRadius: 6 }}
+            />
+          </Stack>
+        ) : (
+          <>
+            <Typography variant="h6" gutterBottom>{note.title}</Typography>
+            <Typography whiteSpace="pre-wrap">{note.content}</Typography>
+          </>
+        )}
+        <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
+          Actualizado: {new Date(note.updatedAt).toLocaleString()}
+        </Typography>
+      </CardContent>
+      <CardActions>
+        {editing ? (
+          <>
+            <IconButton
+              aria-label="Guardar"
+              onClick={() => update.mutate({ id: note.id, title, content }, { onSuccess: () => setEditing(false) })}
+              disabled={update.isPending}
+            >
+              <SaveIcon />
+            </IconButton>
+            <IconButton aria-label="Cancelar" onClick={() => { setEditing(false); setTitle(note.title); setContent(note.content); }}>
+              <CloseIcon />
+            </IconButton>
+          </>
+        ) : (
+          <>
             {!note.archived ? (
-              <button onClick={() => archive.mutate(note.id)}>Archive</button>
+              <IconButton aria-label="Archivar" onClick={() => archive.mutate(note.id)}>
+                <ArchiveIcon />
+              </IconButton>
             ) : (
-              <button onClick={() => unarchive.mutate(note.id)}>Unarchive</button>
+              <IconButton aria-label="Desarchivar" onClick={() => unarchive.mutate(note.id)}>
+                <UnarchiveIcon />
+              </IconButton>
             )}
-            <button onClick={() => setEditing(true)}>Edit</button>
-            <button onClick={() => del.mutate(note.id)}>Delete</button>
-          </div>
-        </>
-      )}
-      <small style={{ opacity: 0.6 }}>
-        Updated: {new Date(note.updatedAt).toLocaleString()}
-      </small>
-    </article>
+            <IconButton aria-label="Editar" onClick={() => setEditing(true)}>
+              <EditIcon />
+            </IconButton>
+            <IconButton aria-label="Eliminar" onClick={() => del.mutate(note.id)}>
+              <DeleteIcon />
+            </IconButton>
+          </>
+        )}
+      </CardActions>
+    </Card>
   );
 }
