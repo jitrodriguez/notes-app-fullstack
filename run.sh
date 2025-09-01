@@ -25,5 +25,6 @@ elif command -v start >/dev/null; then start "$URL";
 else echo "Please open $URL manually"; fi
 
 echo "📜 Tailing logs (Ctrl+C to stop)…"
+echo "📚 API docs available at http://localhost:${API_PORT:-4000}/docs"
 trap "echo '🛑 Stopping stack…'; docker compose down" INT
 docker compose logs -f
