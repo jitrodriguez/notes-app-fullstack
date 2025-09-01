@@ -12,11 +12,18 @@ async function bootstrap() {
     forbidNonWhitelisted: true,
   }));
   app.setGlobalPrefix('api');
+
+  const origins = process.env.CORS_ORIGIN?.split(',').map(o => o.trim());
+
   app.enableCors({
-    origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
+    origin: (origin, cb) => {
+    if (!origin) return cb(null, true);
+    if (origins?.includes(origin)) return cb(null, true);
+    return cb(new Error(`CORS blocked for origin: ${origin}`), false);
+  },
     credentials: true,
     methods: ['GET','POST','PATCH','DELETE'],
-    allowedHeaders: ['Content-Type','Authorization','X-API-Key'],
+    allowedHeaders: ['Content-Type','Authorization'],
     maxAge: 600,
   });
 

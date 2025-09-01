@@ -66,9 +66,10 @@ function AddCategoriesDialog({ noteId, onClose }: { noteId: number; onClose: () 
 
   return (
     <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>Add categories</DialogTitle>
+      <DialogTitle sx={{pb:0}}>Add categories</DialogTitle>
       <DialogContent>
         <Autocomplete
+          sx={{ mt: 2 }}
           multiple
           freeSolo
           options={cats}

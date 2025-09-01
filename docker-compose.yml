@@ -1,13 +1,55 @@
 services:
-  postgres:
+  db:
     image: postgres:16
     environment:
-      POSTGRES_DB: notes_db
-      POSTGRES_USER: notes_user
-      POSTGRES_PASSWORD: notes_pass
-    ports:
-      - "5432:5432"
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notes_user -d notes_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [app_net]
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      PORT: ${API_PORT}
+      NODE_ENV: production
+      CORS_ORIGIN: http://localhost:${WEB_PORT},http://localhost:5173
+    ports:
+      - "${API_PORT}:${API_PORT}"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${API_PORT}/api/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [app_net]
+  web:
+    build: 
+      context: ./frontend
+      args:
+        VITE_API_BASE: ${VITE_API_BASE:-http://localhost:${API_PORT}/api}
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT}:80"
+    networks: [app_net]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:80 >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
 volumes:
   pgdata:
+
+networks:
+  app_net:
+    driver: bridge
